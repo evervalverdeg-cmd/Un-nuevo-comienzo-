@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Un nuevo comienzo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        serif: ['Lora', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Fondos dinámicos suaves por capítulo con estética nocturna azulada y dorada */
+        body {
+            background: radial-gradient(circle at 25% 20%, rgba(251, 191, 36, 0.14) 0%, transparent 48%),
+                        radial-gradient(circle at 78% 76%, rgba(56, 189, 248, 0.16) 0%, transparent 52%),
+                        linear-gradient(175deg, #090F1E 0%, #13213A 55%, #060B15 100%);
+            color: #F8FAFC;
+            transition: background 1.3s ease;
+        }
+
+        body.theme-ch1  { background: linear-gradient(180deg, #0A1122 0%, #172744 52%, #070C17 100%); }
+        body.theme-ch2  { background: linear-gradient(175deg, #0B1426 0%, #192E4D 52%, #070D19 100%); }
+        body.theme-ch3  { background: linear-gradient(175deg, #101324 0%, #242947 52%, #090B15 100%); }
+        body.theme-ch4  { background: linear-gradient(175deg, #131122 0%, #2B2242 52%, #0A0812 100%); }
+        body.theme-ch5  { background: linear-gradient(175deg, #0A1624 0%, #143047 52%, #060D16 100%); }
+        body.theme-ch6  { background: linear-gradient(175deg, #161021 0%, #2F1D3D 52%, #0B0711 100%); }
+        body.theme-ch7  { background: linear-gradient(175deg, #091722 0%, #133245 52%, #050E15 100%); }
+        body.theme-ch8  { background: linear-gradient(175deg, #141224 0%, #292447 52%, #0A0814 100%); }
+        body.theme-ch9  { background: linear-gradient(175deg, #0A171C 0%, #13333B 52%, #050D10 100%); }
+        body.theme-ch10 { background: linear-gradient(175deg, #15121D 0%, #2E2538 52%, #0B0910 100%); }
+        body.theme-ch11 { background: linear-gradient(175deg, #0A1626 0%, #153152 52%, #060D17 100%); }
+        body.theme-ch12 { background: linear-gradient(175deg, #16131E 0%, #33273B 52%, #0B0910 100%); }
+        body.theme-ch13 { background: linear-gradient(175deg, #0B1724 0%, #18364F 52%, #060E16 100%); }
+        body.theme-ch14 { background: linear-gradient(175deg, #14111F 0%, #2E2340 52%, #0A0811 100%); }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .scene-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: max(4.5rem, env(safe-area-inset-top)) 1.15rem max(2.2rem, env(safe-area-inset-bottom));
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .scene-container.dissolving {
+            opacity: 0;
+            transform: scale(0.97);
+            filter: blur(4px);
+        }
+
+        .chapter-card {
+            display: none;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .chapter-card.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chapter-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Panel cristalino con glassmorphism */
+        .glass-panel {
+            background: rgba(13, 21, 38, 0.80);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(186, 230, 253, 0.24);
+            box-shadow: 0 20px 48px rgba(2, 6, 14, 0.65), inset 0 0 20px rgba(186, 230, 253, 0.05);
+        }
+
+        .interactive-canvas {
+            width: 100%;
+            max-width: 310px;
+            height: 196px;
+            display: block;
+            margin: 0 auto;
+            border-radius: 1.25rem;
+            background: rgba(5, 10, 20, 0.74);
+            border: 1px solid rgba(186, 230, 253, 0.22);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .btn-warm {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.30) 0%, rgba(30, 58, 138, 0.82) 100%);
+            border: 1px solid rgba(186, 230, 253, 0.42);
+            box-shadow: 0 6px 22px rgba(2, 6, 14, 0.45);
+            transition: all 0.32s ease;
+        }
+
+        .btn-warm:hover, .btn-warm:active {
+            background: linear-gradient(135deg, rgba(125, 211, 252, 0.42) 0%, rgba(37, 99, 235, 0.88) 100%);
+            transform: translateY(-2px);
+        }
+
+        @keyframes eqBar {
+            0%, 100% { height: 4px; }
+            50% { height: 13px; }
+        }
+        .eq-bar {
+            width: 2.5px;
+            background: #BAE6FD;
+            border-radius: 99px;
+            animation: eqBar 1s ease-in-out infinite;
+        }
+        .eq-paused .eq-bar {
+            animation: none;
+            height: 4px;
+            opacity: 0.45;
+        }
+
+        .hold-btn {
+            touch-action: none;
+            cursor: pointer;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.06s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        @keyframes dropFloat {
+            0% { transform: translateY(-8vh) scale(0.85); opacity: 0; }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.85; }
+            100% { transform: translateY(106vh) scale(0.95); opacity: 0; }
+        }
+        .falling-drop {
+            position: fixed;
+            top: -6vh;
+            pointer-events: none;
+            z-index: 40;
+            animation: dropFloat linear forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-400/30">
+
+    <!-- Música de fondo independiente: Grupo Frontera - Hecha Pa' Mí -->
+    <audio id="bg-song" preload="auto" loop playsinline webkit-playsinline src="https://github.com/evervalverdeg-cmd/Hecha/raw/refs/heads/main/Grupo_Frontera_-_Hecha_Pa_M_(mp3.pm).mp3"></audio>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Barra superior -->
+    <header class="fixed top-3.5 left-4 right-4 z-50 flex items-center justify-between gap-2 pointer-events-none">
+        <div class="glass-panel px-3.5 py-1.5 rounded-full pointer-events-auto">
+            <span id="chapter-label" class="text-[11px] uppercase tracking-[0.15em] text-sky-200 font-semibold">
+                Un nuevo comienzo • Inicio
+            </span>
+        </div>
+
+        <button id="audio-toggle-btn" type="button" onclick="toggleMelody()" aria-label="Activar o pausar música"
+            class="glass-panel px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-medium text-slate-100 hover:border-sky-300/50 transition-all shadow-lg pointer-events-auto">
+            <div id="eq-bars" class="eq-paused flex items-end gap-[2px] h-3.5">
+                <span class="eq-bar" style="animation-delay: 0s;"></span>
+                <span class="eq-bar" style="animation-delay: 0.25s;"></span>
+                <span class="eq-bar" style="animation-delay: 0.5s;"></span>
+            </div>
+            <span id="audio-status-text">Escuchar canción 🎶</span>
+        </button>
+    </header>
+
+    <main id="main-scene" class="scene-container">
+
+        <!-- PORTADA DE INICIO -->
+        <section id="chapter-0" class="chapter-card active visible text-center">
+            <div class="glass-panel rounded-3xl p-7 sm:p-9 w-full space-y-6">
+                <div class="text-5xl select-none">🌅🩵✨</div>
+
+                <div class="space-y-3">
+                    <span class="text-xs tracking-widest uppercase text-sky-300/80 font-semibold">
+                        De corazón a corazón • Para mi amorshito pechocha
+                    </span>
+                    <h1 class="font-serif text-2xl sm:text-3xl text-slate-100 leading-snug">
+                        Un nuevo comienzo
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Hoy le regalo estas palabras simples y llenas de amor para empezar de nuevo con calma y ternura infinita. Amar es mucho más fuerte y profundo que querer y aquí no hay reproches ni pesos del ayer sino las ganas limpias de amarnos cuidarnos y caminar juntos de su mano 🩵✨
+                    </p>
+                </div>
+
+                <div class="pt-1">
+                    <button type="button" onclick="startJourney()" class="btn-warm w-full sm:w-auto px-8 py-3.5 rounded-full text-slate-100 font-semibold text-sm tracking-wide">
+                        Empezar este nuevo camino juntos 🌅🩵
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 1 -->
+        <section id="chapter-1" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-sky-300/85 font-semibold">
+                        Capítulo 1 • Borrón y Cuenta Nueva 🌱🩵
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Dejar atrás lo que dolió
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque el amanecer 3 veces amorshito pechocha para mirar cómo soltamos las tormentas pasadas y abrimos una página limpia para amarnos sin miedo 🌅✨
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-1" class="interactive-canvas" onclick="tapCanvasStep(1)"></canvas>
+                    <p id="hint-1" class="text-xs text-sky-200 font-medium mt-2">
+                        Toque la luz del amanecer (0 / 3) 🌅
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-sky-300/20">
+                    <p id="text-1" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque el horizonte para leer el primer paso de nuestro nuevo comienzo... 🩵
+                    </p>
+                </div>
+
+                <div id="next-1" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(2)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Hablar sin miedo 💬🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 2 -->
+        <section id="chapter-2" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-sky-300/85 font-semibold">
+                        Capítulo 2 • Hablar Con Calma 💬🤍
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Decirnos todo sin secretos
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque cada tarjetita Reina de mi corazón para recordar cómo amamos hablar desde hoy cuando algo le preocupe 🗣️🩵
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 py-1">
+                    <button id="card-2-0" type="button" onclick="tapCardStep(2, 0)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-sky-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🗣️</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Sinceridad</span>
+                    </button>
+                    <button id="card-2-1" type="button" onclick="tapCardStep(2, 1)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-sky-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">👂</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Escucharnos</span>
+                    </button>
+                    <button id="card-2-2" type="button" onclick="tapCardStep(2, 2)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-sky-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🕊️</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Sin peleas</span>
+                    </button>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-sky-300/20">
+                    <p id="text-2" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque cada tarjetita para ver cómo cuidaremos nuestras palabras... 💬
+                    </p>
+                </div>
+
+                <div id="next-2" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(3)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Cuidar cada pelea 🛡️🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 3 -->
+        <section id="chapter-3" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-indigo-300/85 font-semibold">
+                        Capítulo 3 • No Lastimarnos Más 🛡️🩵
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Porque discutir nos duele al corazón
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque la balanza 3 veces para mirar cómo elegimos la calma y amarnos bonito cuando estemos molestos ⚖️🤍
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-3" class="interactive-canvas" onclick="tapCanvasStep(3)"></canvas>
+                    <p id="hint-3" class="text-xs text-indigo-200 font-medium mt-2">
+                        Toque para equilibrar nuestro amor (0 / 3) ⚖️
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-indigo-300/20">
+                    <p id="text-3" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque la balanza para cuidar nuestro corazón en días difíciles... 🩵
+                    </p>
+                </div>
+
+                <div id="next-3" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(4)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Espacio y compañía 🌿🤗→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 4 -->
+        <section id="chapter-4" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-purple-300/85 font-semibold">
+                        Capítulo 4 • Espacio o Abrigo 🌿🤗
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Saber cuándo respirar y cuándo abrazarnos
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque cada opción amorshito pechocha para acordar cómo cuidarnos y amarnos cuando estemos estresados o tristes 🤍✨
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 py-1">
+                    <button id="card-4-0" type="button" onclick="tapCardStep(4, 0)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-purple-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🌿</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Respirar</span>
+                    </button>
+                    <button id="card-4-1" type="button" onclick="tapCardStep(4, 1)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-purple-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🤗</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Pedir apoyo</span>
+                    </button>
+                    <button id="card-4-2" type="button" onclick="tapCardStep(4, 2)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-purple-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">📱</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Avisarnos</span>
+                    </button>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-purple-300/20">
+                    <p id="text-4" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque cada cuadrito para leer nuestro acuerdo de amor y cuidado... 🤗
+                    </p>
+                </div>
+
+                <div id="next-4" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(5)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Dejo todo por usted 🏃‍♂️🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 5 -->
+        <section id="chapter-5" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-cyan-300/85 font-semibold">
+                        Capítulo 5 • Siempre Estaré Ahí 🚨🩵
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Si me necesita suelto cualquier cosa
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque el faro 3 veces para recordar que usted siempre es mi prioridad cuando se sienta mal 🏮✨
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-5" class="interactive-canvas" onclick="tapCanvasStep(5)"></canvas>
+                    <p id="hint-5" class="text-xs text-cyan-200 font-medium mt-2">
+                        Toque la señal de apoyo (0 / 3) 🏮
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-cyan-300/20">
+                    <p id="text-5" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque el faro para sentir la seguridad de que nunca estará sola... 🩵
+                    </p>
+                </div>
+
+                <div id="next-5" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(6)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Sobre la distancia 🌍🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 6 -->
+        <section id="chapter-6" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-rose-300/85 font-semibold">
+                        Capítulo 6 • Aunque No Estemos Cerca Aún 🌍💞
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        La distancia no apaga un amor real
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque los dos corazones 3 veces amorshito pechocha para quitar ese miedo de no tenerme cerquita todavía 💞✨
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-6" class="interactive-canvas" onclick="tapCanvasStep(6)"></canvas>
+                    <p id="hint-6" class="text-xs text-rose-200 font-medium mt-2">
+                        Toque para unir nuestros corazones (0 / 3) 💞
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-rose-300/20">
+                    <p id="text-6" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque la órbita para recordar que mi corazón siempre la ama cerquita o lejos... 💞
+                    </p>
+                </div>
+
+                <div id="next-6" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(7)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Cuando la universidad me ocupe 📚🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 7 -->
+        <section id="chapter-7" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-sky-300/85 font-semibold">
+                        Capítulo 7 • Mis Estudios y Nuestro Mañana 📚🌟
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Si estoy ocupado es por nuestro futuro
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque cada cuaderno mami pechocha para que no se ponga triste ni llore cuando las clases me quiten horas 📚🩵
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 py-1">
+                    <button id="card-7-0" type="button" onclick="tapCardStep(7, 0)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-sky-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">📚</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Clases</span>
+                    </button>
+                    <button id="card-7-1" type="button" onclick="tapCardStep(7, 1)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-sky-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">💭</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Amarla</span>
+                    </button>
+                    <button id="card-7-2" type="button" onclick="tapCardStep(7, 2)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-sky-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🏡</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">La meta</span>
+                    </button>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-sky-300/20">
+                    <p id="text-7" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque cada recuerdo para mirar por qué amo esforzarme tanto cada día... 📚
+                    </p>
+                </div>
+
+                <div id="next-7" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(8)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Abrir el corazón despacio 🔓🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 8 -->
+        <section id="chapter-8" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-indigo-300/85 font-semibold">
+                        Capítulo 8 • Abrirnos El Corazón Poco A Poco 🔓🩵
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Sin apuros y con mucha confianza
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque la flor 3 veces para ver cómo se abre un corazón cuando se siente amado y seguro 🌸✨
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-8" class="interactive-canvas" onclick="tapCanvasStep(8)"></canvas>
+                    <p id="hint-8" class="text-xs text-indigo-200 font-medium mt-2">
+                        Toque para abrir el corazón despacio (0 / 3) 🌸
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-indigo-300/20">
+                    <p id="text-8" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque la luz para sentir la calma de abrirnos sin miedo... 🌸
+                    </p>
+                </div>
+
+                <div id="next-8" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(9)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Nuestras debilidades 🌱🤍→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 9 -->
+        <section id="chapter-9" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-emerald-300/85 font-semibold">
+                        Capítulo 9 • Crecer Juntos 🌱🤍
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Nadie es perfecto pero juntos mejoramos
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque la plantita 3 veces amorshito pechocha para ver cómo crece el tallo las hojas y al final florece una linda florecita cuando nos amamos 🌱🌸
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-9" class="interactive-canvas" onclick="tapCanvasStep(9)"></canvas>
+                    <p id="hint-9" class="text-xs text-emerald-200 font-medium mt-2">
+                        Toque para hacer crecer y florecer nuestro brote (0 / 3) 🌱
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-emerald-300/20">
+                    <p id="text-9" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque el brote para leer cómo creceremos y floreceremos paso a paso... 🌱
+                    </p>
+                </div>
+
+                <div id="next-9" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(10)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Confiar el uno en el otro 🤝🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 10 -->
+        <section id="chapter-10" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-amber-300/85 font-semibold">
+                        Capítulo 10 • Confianza Total 🤝✨
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Cuidar lo que somos con lealtad
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque cada pilar para sentir la paz de caminar amándonos con lealtad y respeto 🤝🩵
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 py-1">
+                    <button id="card-10-0" type="button" onclick="tapCardStep(10, 0)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-amber-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🤝</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Lealtad</span>
+                    </button>
+                    <button id="card-10-1" type="button" onclick="tapCardStep(10, 1)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-amber-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🔒</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Cuidado</span>
+                    </button>
+                    <button id="card-10-2" type="button" onclick="tapCardStep(10, 2)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-amber-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">☀️</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Paz</span>
+                    </button>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-amber-300/20">
+                    <p id="text-10" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque cada símbolo para leer lo que significa confiar y amar de verdad... 🤝
+                    </p>
+                </div>
+
+                <div id="next-10" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(11)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Un hogar bonito para usted 🏡🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 11 -->
+        <section id="chapter-11" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-sky-300/85 font-semibold">
+                        Capítulo 11 • Nuestro Hogar Futuro 🏡🩵
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Darle estabilidad y amarla mucho
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque las estrellas 3 veces Reina de mi corazón para mirar el hogar lleno de amor que amo darle más adelante 🌠🏡
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-11" class="interactive-canvas" onclick="tapCanvasStep(11)"></canvas>
+                    <p id="hint-11" class="text-xs text-sky-200 font-medium mt-2">
+                        Toque para iluminar nuestro hogar (0 / 3) 🏡
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-sky-300/20">
+                    <p id="text-11" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque las luces para mirar lo que amo construir para usted... 🏡
+                    </p>
+                </div>
+
+                <div id="next-11" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(12)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Viajar y disfrutar la vida ✈️🌍→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 12 -->
+        <section id="chapter-12" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-amber-300/85 font-semibold">
+                        Capítulo 12 • Conocer El Mundo Juntos ✈️🌍
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Mil aventuras de su mano
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque cada sueño para imaginar todos los lugares bonitos y risas que nos esperan 🌍✨
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 py-1">
+                    <button id="card-12-0" type="button" onclick="tapCardStep(12, 0)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-amber-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">✈️</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Viajes</span>
+                    </button>
+                    <button id="card-12-1" type="button" onclick="tapCardStep(12, 1)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-amber-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">📸</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Recuerdos</span>
+                    </button>
+                    <button id="card-12-2" type="button" onclick="tapCardStep(12, 2)" class="p-3.5 rounded-2xl bg-[#050A14]/80 border border-amber-300/25 flex flex-col items-center gap-1 transition-all">
+                        <span class="text-2xl">🎉</span>
+                        <span class="text-[11px] text-slate-200 font-semibold">Alegría</span>
+                    </button>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-amber-300/20">
+                    <p id="text-12" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque cada destino para soñar con nuestras aventuras juntos... ✈️
+                    </p>
+                </div>
+
+                <div id="next-12" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(13)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Nuestra futura familia 👨‍👩‍👧‍👦🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 13 -->
+        <section id="chapter-13" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-4">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-sky-300/85 font-semibold">
+                        Capítulo 13 • Una Familia Llena De Amor 👨‍👩‍👧‍👦💞
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Solo con usted amo soñar todo esto
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Toque el infinito 3 veces amorshito pechocha para sentir que amo esta vida bonita solo con usted ♾️🩵
+                    </p>
+                </div>
+
+                <div class="py-1">
+                    <canvas id="canvas-13" class="interactive-canvas" onclick="tapCanvasStep(13)"></canvas>
+                    <p id="hint-13" class="text-xs text-sky-200 font-medium mt-2">
+                        Toque el lazo infinito (0 / 3) ♾️
+                    </p>
+                </div>
+
+                <div class="min-h-[118px] flex items-center justify-center p-4 rounded-2xl bg-[#050A14]/80 border border-sky-300/20">
+                    <p id="text-13" class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed italic">
+                        Toque el infinito para leer lo que mi alma ama formar a su lado... 💞
+                    </p>
+                </div>
+
+                <div id="next-13" class="pt-1 opacity-0 pointer-events-none transition-opacity duration-700">
+                    <button type="button" onclick="goToChapter(14)" class="btn-warm px-7 py-3 rounded-full text-slate-100 text-sm font-semibold">
+                        Mi promesa para siempre 💍🩵→
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPÍTULO 14: PROMESA FINAL -->
+        <section id="chapter-14" class="chapter-card text-center">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full space-y-5">
+                <div class="space-y-1.5">
+                    <span class="text-xs tracking-widest uppercase text-sky-300 font-semibold">
+                        Capítulo 14 • Nuestra Promesa De Nuevo Comienzo 💍✨
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl text-slate-100">
+                        Siempre usted y yo amándonos contra el mundo
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Mantenga presionado el corazón un momento para sellar esta promesa limpia de amarnos y cuidarnos siempre 🩵✨
+                    </p>
+                </div>
+
+                <div id="promise-hold-area" class="py-2 flex flex-col items-center space-y-3">
+                    <button id="promise-btn" type="button" aria-label="Mantener presionado el corazón"
+                        class="hold-btn relative w-28 h-28 flex items-center justify-center rounded-full bg-[#050A14]/80 border border-sky-300/40 shadow-xl focus:outline-none">
+                        <svg class="w-28 h-28 absolute inset-0" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(186,230,253,0.18)" stroke-width="6" />
+                            <circle id="promise-ring" class="progress-ring__circle" cx="60" cy="60" r="52"
+                                fill="none" stroke="#7DD3FC" stroke-width="6" stroke-linecap="round"
+                                stroke-dasharray="326.72" stroke-dashoffset="326.72" />
+                        </svg>
+                        <span class="text-3xl select-none">🩵✨</span>
+                    </button>
+                    <p id="promise-status" class="text-xs text-sky-200/85 font-medium">
+                        Mantenga presionado con todo mi amor...
+                    </p>
+                </div>
+
+                <div id="final-promise-letter" class="hidden opacity-0 transition-opacity duration-1000 text-left rounded-2xl bg-[#050A14]/90 border border-sky-300/30 p-5 space-y-3 shadow-inner">
+                    <p class="font-serif text-sm sm:text-base text-slate-100 leading-relaxed">
+                        "Mi amorshito pechocha hoy empezamos una historia limpia y preciosa donde hablar con calma y escucharnos siempre va primero porque amar es mucho más fuerte y profundo que querer. Si algún día necesita respirar lo respetaré con amor y si algún día se siente triste o sola solo dígamelo porque dejo todo lo que esté haciendo por estar con usted."
+                    </p>
+                    <p class="font-serif text-sm sm:text-base text-slate-200 leading-relaxed">
+                        "Cuando la universidad me ocupe recuerde que cada esfuerzo mío es para darle un hogar lindo y estable donde pueda amarla mimarla y verla muy feliz Reina de mi corazón. Poco a poco iremos abriendo nuestro corazón sin miedo y cuidando cada paso."
+                    </p>
+                    <p class="font-serif text-sm sm:text-base text-sky-200 leading-relaxed">
+                        "Amo soñar con viajar por el mundo formar una familia y tener unos hijos lindos solo con usted mami pechocha. Gracias por darme su mano para este nuevo comienzo la amo con todo mi corazón y cada latido de mi vida 🩵✨"
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           1. SISTEMA DE AUDIO INDEPENDIENTE (MÚSICA CONSTANTE + CAMPANITAS)
+        ===================================================================== */
+        let audioCtx = null;
+        let melodyPlaying = false;
+        const BASE_SONG_VOLUME = 0.16;
+
+        const bgSong = document.getElementById('bg-song');
+        if (bgSong) {
+            bgSong.volume = BASE_SONG_VOLUME;
+        }
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        // Sonido armonioso independiente tipo campanita de cristal en escala de Do mayor
+        // Nunca modifica ni reduce el volumen de bgSong
+        function playChimeSound(freq = 523.25, overtone = 1046.5, duration = 0.95, volume = 0.22) {
+            if (document.hidden) return;
+            ensureAudioCtx();
+            if (!audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const oscMain = audioCtx.createOscillator();
+                const oscHarmonic = audioCtx.createOscillator();
+                const gainMain = audioCtx.createGain();
+                const gainHarmonic = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(2800, now);
+
+                oscMain.type = 'sine';
+                oscMain.frequency.setValueAtTime(freq, now);
+
+                oscHarmonic.type = 'triangle';
+                oscHarmonic.frequency.setValueAtTime(overtone, now);
+
+                gainMain.gain.setValueAtTime(0.0001, now);
+                gainMain.gain.linearRampToValueAtTime(volume, now + 0.02);
+                gainMain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                gainHarmonic.gain.setValueAtTime(0.0001, now);
+                gainHarmonic.gain.linearRampToValueAtTime(volume * 0.35, now + 0.015);
+                gainHarmonic.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.65);
+
+                oscMain.connect(filter);
+                oscHarmonic.connect(filter);
+                filter.connect(gainMain);
+                filter.connect(gainHarmonic);
+                gainMain.connect(audioCtx.destination);
+                gainHarmonic.connect(audioCtx.destination);
+
+                oscMain.start(now);
+                oscHarmonic.start(now);
+                oscMain.stop(now + duration + 0.05);
+                oscHarmonic.stop(now + duration + 0.05);
+            } catch (_) {}
+        }
+
+        // Arpegio dulce de dos notas para avanzar de capítulo
+        function playChapterTransitionSound() {
+            playChimeSound(523.25, 1046.5, 0.85, 0.18); // Do5
+            setTimeout(() => {
+                playChimeSound(659.25, 1318.5, 1.05, 0.20); // Mi5
+            }, 120);
+        }
+
+        // Acorde luminoso final al sellar la promesa
+        function playFinalPromiseChord() {
+            const notes = [523.25, 659.25, 783.99, 1046.5]; // Do - Mi - Sol - Do6
+            notes.forEach((n, idx) => {
+                setTimeout(() => {
+                    playChimeSound(n, n * 2, 1.8, 0.20);
+                }, idx * 110);
+            });
+        }
+
+        function startAmbientMelody() {
+            ensureAudioCtx();
+            melodyPlaying = true;
+            document.getElementById('eq-bars').classList.remove('eq-paused');
+            document.getElementById('audio-status-text').textContent = 'Canción activa 🎶';
+            if (bgSong) {
+                bgSong.volume = BASE_SONG_VOLUME;
+                bgSong.muted = false;
+                bgSong.play().catch(() => {});
+            }
+        }
+
+        function stopAmbientMelody() {
+            melodyPlaying = false;
+            if (bgSong) {
+                bgSong.pause();
+            }
+            document.getElementById('eq-bars').classList.add('eq-paused');
+            document.getElementById('audio-status-text').textContent = 'Escuchar canción 🎶';
+        }
+
+        function toggleMelody() {
+            playChimeSound(783.99, 1567.98, 0.55, 0.16);
+            if (melodyPlaying) stopAmbientMelody();
+            else startAmbientMelody();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && bgSong && !bgSong.paused) {
+                bgSong.pause();
+            } else if (!document.hidden && melodyPlaying && bgSong && bgSong.paused) {
+                bgSong.play().catch(() => {});
+            }
+        });
+
+        /* =====================================================================
+           2. PARTÍCULAS SUAVES EN EL FONDO
+        ===================================================================== */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let width, height;
+        let stars = [];
+
+        function resizeBg() {
+            width = bgCanvas.width = window.innerWidth;
+            height = bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        for (let i = 0; i < 65; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 1.7 + 0.5,
+                vy: - (Math.random() * 0.28 + 0.08),
+                alpha: Math.random() * 0.55 + 0.2
+            });
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, width, height);
+            stars.forEach(p => {
+                p.y += p.vy;
+                if (p.y < -10) {
+                    p.y = height + 10;
+                    p.x = Math.random() * width;
+                }
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(186, 230, 253, ${p.alpha})`;
+                bgCtx.fill();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        function spawnDrops(emojis, count = 6) {
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'falling-drop';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = `${Math.random() * 90 + 5}vw`;
+                el.style.fontSize = `${Math.random() * 11 + 17}px`;
+                const dur = Math.random() * 1.8 + 2.5;
+                el.style.animationDuration = `${dur}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), dur * 1000 + 200);
+            }
+        }
+
+        /* =====================================================================
+           3. NAVEGACIÓN ENTRE LOS 14 CAPÍTULOS
+        ===================================================================== */
+        let currentChapter = 0;
+        let isTransitioning = false;
+
+        const chapterLabels = {
+            1: 'Capítulo 1 • Borrón y Cuenta Nueva',
+            2: 'Capítulo 2 • Hablar Con Calma',
+            3: 'Capítulo 3 • No Lastimarnos Más',
+            4: 'Capítulo 4 • Espacio o Abrigo',
+            5: 'Capítulo 5 • Siempre Estaré Ahí',
+            6: 'Capítulo 6 • Aunque No Estemos Cerca',
+            7: 'Capítulo 7 • Mis Estudios y Nuestro Mañana',
+            8: 'Capítulo 8 • Abrirnos El Corazón',
+            9: 'Capítulo 9 • Crecer Juntos',
+            10: 'Capítulo 10 • Confianza Total',
+            11: 'Capítulo 11 • Nuestro Hogar Futuro',
+            12: 'Capítulo 12 • Conocer El Mundo Juntos',
+            13: 'Capítulo 13 • Una Familia Llena De Amor',
+            14: 'Capítulo 14 • Nuestra Promesa Final'
+        };
+
+        function startJourney() {
+            startAmbientMelody();
+            goToChapter(1);
+        }
+
+        function goToChapter(num) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            playChapterTransitionSound();
+
+            const scene = document.getElementById('main-scene');
+            scene.classList.add('dissolving');
+
+            setTimeout(() => {
+                document.body.className = `font-sans antialiased selection:bg-sky-400/30 theme-ch${num}`;
+                document.getElementById('chapter-label').textContent = chapterLabels[num] || 'Un nuevo comienzo';
+
+                const oldCard = document.getElementById(`chapter-${currentChapter}`);
+                const newCard = document.getElementById(`chapter-${num}`);
+                oldCard.classList.remove('visible', 'active');
+                newCard.classList.add('active');
+                currentChapter = num;
+
+                requestAnimationFrame(() => {
+                    scene.classList.remove('dissolving');
+                    newCard.classList.add('visible');
+                    isTransitioning = false;
+                });
+            }, 440);
+        }
+
+        /* =====================================================================
+           4. CONTENIDOS DE TODOS LOS CAPÍTULOS (USTED, TONO AMOROSO Y POCAS COMAS)
+        ===================================================================== */
+        const canvasMessages = {
+            1: [
+                '"Hoy dejamos atrás los malos entendidos y las lágrimas para empezar una etapa preciosa donde lo único que importa es amarnos y cuidarnos 🌅🩵"',
+                '"No miro hacia atrás con dolor sino que tomo su mano con ternura para construir recuerdos hermosos desde hoy mismo amorshito pechocha 🌱✨"',
+                '"Este nuevo comienzo es nuestro refugio para amarnos bonito y sentir paz cada día 🩵☀️"'
+            ],
+            3: [
+                '"Cada pelea nos lastima mucho el corazón a los dos y por eso hoy prometemos bajar la voz y amarnos con calma antes de decir algo que duela ⚖️🩵"',
+                '"Cuando algo nos moleste vamos a detenernos un segundo para recordar cuánto nos amamos y buscar una solución tierna 🕊️🤍"',
+                '"Nuestras palabras siempre van a ser un abrazo y nunca una herida para el otro Reina de mi corazón 🛡️✨"'
+            ],
+            5: [
+                '"Si algún día se siente muy triste o estresada y necesita compañía solo dígamelo con toda confianza porque dejo cualquier pendiente a un lado para estar con usted 🏮🩵"',
+                '"Cuando estoy ocupado atendiendo ocupaciones del día no adivino cómo se siente por dentro pero con una sola palabra suya corro a amarla y acompañarla 🚨🤍"',
+                '"Para mí usted siempre va primero y nunca va a estar sola en sus momentos difíciles amorshito pechocha 🩵✨"'
+            ],
+            6: [
+                '"Sé que a veces le da miedo no tenerme cerquita todavía pero el amor que siento por usted es firme y no cambia por la distancia 🌍💞"',
+                '"Aunque hoy hablemos a través de una pantalla mi corazón late amándola y cuidando lo nuestro cada día 🩵📱"',
+                '"Falta cada vez menos para abrazarla fuerte y demostrarle en persona cuánto la amo 💞✨"'
+            ],
+            8: [
+                '"No tenemos que apurar nada porque iremos abriendo nuestro corazón despacio y con mucha ternura 🌸🩵"',
+                '"Cada día que hablemos con sinceridad irá sanando cualquier miedo hasta que nos sintamos completamente amados y seguros el uno con el otro 🔓🤍"',
+                '"Su corazón siempre estará bien guardado y amado en mis manos mami pechocha 🌸✨"'
+            ],
+            9: [
+                '"Los dos tenemos cosas por mejorar y debilidades que poco a poco iremos sanando con paciencia y amor 🌱🤍"',
+                '"En vez de juzgarnos cuando fallemos nos daremos la mano para amarnos más y aprender juntos cada día 🩵🌿"',
+                '"Nuestro amor florece fuerte porque está hecho de ganas reales de mejorar y amarnos más amorshito pechocha 🌸✨"'
+            ],
+            11: [
+                '"Amo soñar con darle un hogar bonito y tranquilo donde nunca le falte paz ni amor 🏡🩵"',
+                '"Quiero amarla mimarla y consentirla todos los días viendo su sonrisa feliz a mi lado 🌠💞"',
+                '"Todo lo que construyo hoy es para que usted tenga una vida plena y llena de amor 🏡✨"'
+            ],
+            13: [
+                '"Amo imaginarme viajando por el mundo de su mano viviendo mil aventuras y momentos inolvidables ✈️🌍"',
+                '"Amo soñar con formar una familia muy unida y tener unos hijos lindos que crezcan viendo cuánto nos amamos 👨‍👩‍👧‍👦🩵"',
+                '"No amo ninguno de esos sueños con nadie más porque usted es la única mujer con la que amo toda mi vida ♾️💞"'
+            ]
+        };
+
+        const cardMessages = {
+            2: [
+                '"Cuando algo nos incomode lo diremos con palabras suaves y claras sin guardar secretos ni callar lo que sentimos 🗣️🩵"',
+                '"Nos escucharemos con paciencia poniendo atención de verdad a lo que el otro siente en su corazón 👂🤍"',
+                '"Hablar tranquilamente y amarnos siempre será nuestro mejor camino para entendernos y llevarnos bonito 🕊️✨"'
+            ],
+            4: [
+                '"Si alguno está muy enojado o estresado y necesita un ratito para calmarse y no lastimar al otro lo dirá con amor y respetaremos ese espacio 🌿🤍"',
+                '"Si en cambio no quiere estar sola y necesita compañía por chat o llamada solo dígame que le acompañe y ahí estaré 🤗🩵"',
+                '"Avisarnos lo que necesitamos evita malos entendidos y nos ayuda a amarnos justo como el otro lo necesita 📱✨"'
+            ],
+            7: [
+                '"Habrá días en que la universidad me ocupe mucho tiempo y casi no podamos hablar pero nunca piense que dejé de amarla 📚🩵"',
+                '"No se ponga triste ni llore cuando esté en clases porque incluso ocupado amo pensarla como mi mayor alegría 💭🤍"',
+                '"Cada hora que estudio es para construir ese futuro estable y feliz que amo regalarle 🏡✨"'
+            ],
+            10: [
+                '"Nos cuidaremos con lealtad sabiendo que nuestro compromiso es sincero y que ambos nos amamos de verdad 🤝🩵"',
+                '"Protegeremos nuestra relación de dudas y miedos hablando siempre de frente y con amor 🔒🤍"',
+                '"Confiar el uno en el otro nos dará la paz que tanto merecemos para amarnos felices ☀️✨"'
+            ],
+            12: [
+                '"Recorreremos lugares hermosos conociendo el mundo juntos disfrutando cada instante de su mano ✈️🌍"',
+                '"Guardaremos miles de fotos y recuerdos de nuestras aventuras mirando atrás con orgullo por todo lo que amamos 📸🩵"',
+                '"La vida a su lado será una historia llena de risas ternura y alegría compartida 🎉✨"'
+            ]
+        };
+
+        const canvasSteps = { 1: 0, 3: 0, 5: 0, 6: 0, 8: 0, 9: 0, 11: 0, 13: 0 };
+        const canvasDrops = {
+            1: ['🌅', '🩵', '✨'],
+            3: ['⚖️', '🕊️', '🩵'],
+            5: ['🏮', '🩵', '✨'],
+            6: ['💞', '🌍', '🩵'],
+            8: ['🌸', '🩵', '✨'],
+            9: ['🌱', '🌸', '✨'],
+            11: ['🏡', '🌠', '🩵'],
+            13: ['♾️', '💞', '🩵']
+        };
+
+        // Notas ascendentes en Do mayor para los 3 pasos (Do5 - Mi5 - Sol5)
+        const stepFrequencies = [523.25, 659.25, 783.99, 1046.5];
+
+        function tapCanvasStep(ch) {
+            const stepIndex = Math.min(canvasSteps[ch], 3);
+            const freq = stepFrequencies[stepIndex];
+            playChimeSound(freq, freq * 2, 1.0, 0.22);
+            spawnDrops(canvasDrops[ch] || ['🩵', '✨'], 5);
+            if (canvasSteps[ch] < 3) {
+                const idx = canvasSteps[ch];
+                canvasSteps[ch]++;
+                const hintEl = document.getElementById(`hint-${ch}`);
+                if (hintEl) {
+                    if (ch === 9) {
+                        hintEl.textContent = canvasSteps[ch] < 3
+                            ? `Toque para hacer crecer nuestro brote (${canvasSteps[ch]} / 3) 🌱`
+                            : `¡Nuestro amor ya floreció! (${canvasSteps[ch]} / 3) 🌸`;
+                    } else {
+                        hintEl.textContent = canvasSteps[ch] < 3
+                            ? `Toque para seguir leyendo (${canvasSteps[ch]} / 3) ✨`
+                            : `Mensaje completado con amor (${canvasSteps[ch]} / 3) 🩵`;
+                    }
+                }
+                const textEl = document.getElementById(`text-${ch}`);
+                textEl.style.opacity = 0;
+                setTimeout(() => {
+                    textEl.textContent = canvasMessages[ch][idx];
+                    textEl.classList.remove('italic');
+                    textEl.style.opacity = 1;
+                    if (canvasSteps[ch] >= 3) {
+                        const nextEl = document.getElementById(`next-${ch}`);
+                        if (nextEl) nextEl.classList.remove('opacity-0', 'pointer-events-none');
+                    }
+                }, 160);
+            }
+        }
+
+        const cardOpened = { 2: new Set(), 4: new Set(), 7: new Set(), 10: new Set(), 12: new Set() };
+        function tapCardStep(ch, idx) {
+            const freq = stepFrequencies[idx] || 587.33;
+            playChimeSound(freq, freq * 2, 0.95, 0.22);
+            cardOpened[ch].add(idx);
+            const btn = document.getElementById(`card-${ch}-${idx}`);
+            if (btn) btn.classList.add('border-sky-300/80', 'bg-sky-950/70');
+            spawnDrops(['🩵', '✨', '🤍'], 5);
+
+            const textEl = document.getElementById(`text-${ch}`);
+            textEl.style.opacity = 0;
+            setTimeout(() => {
+                textEl.textContent = cardMessages[ch][idx];
+                textEl.classList.remove('italic');
+                textEl.style.opacity = 1;
+                if (cardOpened[ch].size >= 3) {
+                    const nextEl = document.getElementById(`next-${ch}`);
+                    if (nextEl) nextEl.classList.remove('opacity-0', 'pointer-events-none');
+                }
+            }, 160);
+        }
+
+        /* =====================================================================
+           5. ANIMACIONES DE LOS LIENZOS INTERACTIVOS
+        ===================================================================== */
+        const canvasIds = [1, 3, 5, 6, 8, 9, 11, 13];
+        const contexts = {};
+        function initCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvasIds.forEach(id => {
+                const c = document.getElementById(`canvas-${id}`);
+                if (c) {
+                    c.width = 310 * dpr;
+                    c.height = 196 * dpr;
+                    const ctx = c.getContext('2d');
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    contexts[id] = ctx;
+                }
+            });
+        }
+        initCanvases();
+
+        let animTick = 0;
+        function renderInteractiveCanvases() {
+            animTick += 0.035;
+            const w = 310, h = 196, cx = w / 2, cy = h / 2;
+
+            // Canvas 1: Amanecer
+            if (contexts[1]) {
+                const ctx = contexts[1];
+                ctx.clearRect(0, 0, w, h);
+                const sunY = 135 - canvasSteps[1] * 22;
+                const grad = ctx.createRadialGradient(cx, sunY, 6, cx, sunY, 75);
+                grad.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                ctx.beginPath();
+                ctx.arc(cx, sunY, 22, 0, Math.PI * 2);
+                ctx.fillStyle = '#FDE047';
+                ctx.fill();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.fillRect(0, 140, w, 56);
+            }
+
+            // Canvas 3: Balanza en equilibrio
+            if (contexts[3]) {
+                const ctx = contexts[3];
+                ctx.clearRect(0, 0, w, h);
+                const tilt = (3 - canvasSteps[3]) * 0.09 * Math.sin(animTick * 1.4);
+                ctx.strokeStyle = 'rgba(165, 180, 252, 0.8)';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(cx, 165);
+                ctx.lineTo(cx, 55);
+                ctx.stroke();
+                ctx.save();
+                ctx.translate(cx, 62);
+                ctx.rotate(tilt);
+                ctx.beginPath();
+                ctx.moveTo(-80, 0);
+                ctx.lineTo(80, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#7DD3FC';
+                ctx.beginPath();
+                ctx.arc(-80, 26, 14, 0, Math.PI);
+                ctx.arc(80, 26, 14, 0, Math.PI);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Canvas 5: Faro de apoyo
+            if (contexts[5]) {
+                const ctx = contexts[5];
+                ctx.clearRect(0, 0, w, h);
+                const beamW = 35 + canvasSteps[5] * 28;
+                ctx.fillStyle = 'rgba(103, 232, 249, 0.22)';
+                ctx.beginPath();
+                ctx.moveTo(cx, 58);
+                ctx.lineTo(cx - beamW * 2, 20);
+                ctx.lineTo(cx + beamW * 2, 20);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#E2E8F0';
+                ctx.fillRect(cx - 10, 62, 20, 95);
+                ctx.beginPath();
+                ctx.arc(cx, 56, 8 + Math.sin(animTick * 2) * 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#67E8F9';
+                ctx.fill();
+            }
+
+            // Canvas 6: Dos luces uniéndose
+            if (contexts[6]) {
+                const ctx = contexts[6];
+                ctx.clearRect(0, 0, w, h);
+                const gap = 68 - canvasSteps[6] * 18;
+                ctx.beginPath();
+                ctx.arc(cx - gap, cy, 18, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(125, 211, 252, 0.85)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + gap, cy, 18, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(253, 164, 175, 0.85)';
+                ctx.fill();
+            }
+
+            // Canvas 8: Flor abriéndose
+            if (contexts[8]) {
+                const ctx = contexts[8];
+                ctx.clearRect(0, 0, w, h);
+                const petals = 4 + canvasSteps[8] * 2;
+                const spread = 12 + canvasSteps[8] * 8;
+                for (let i = 0; i < petals; i++) {
+                    const a = (i * Math.PI * 2) / petals + animTick * 0.3;
+                    ctx.beginPath();
+                    ctx.ellipse(cx + Math.cos(a) * spread, cy + Math.sin(a) * spread, 14, 8, a, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(196, 181, 253, 0.72)';
+                    ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#FDE68A';
+                ctx.fill();
+            }
+
+            // Canvas 9: Tallo y hojas en los primeros toques y florecita luminosa al final
+            if (contexts[9]) {
+                const ctx = contexts[9];
+                ctx.clearRect(0, 0, w, h);
+                const stepsDone = canvasSteps[9];
+                const stemH = 28 + stepsDone * 28;
+                const tipX = cx;
+                const tipY = 166 - stemH;
+
+                // Tallo principal
+                ctx.strokeStyle = '#34D399';
+                ctx.lineWidth = 3.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx, 166);
+                ctx.lineTo(tipX, tipY);
+                ctx.stroke();
+
+                // Hojas que van apareciendo con los toques
+                if (stepsDone >= 1) {
+                    ctx.fillStyle = '#6EE7B7';
+                    ctx.beginPath();
+                    ctx.ellipse(cx - 16, 134, 15, 7, -0.42, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                if (stepsDone >= 2) {
+                    ctx.fillStyle = '#6EE7B7';
+                    ctx.beginPath();
+                    ctx.ellipse(cx + 16, 110, 15, 7, 0.42, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Florecita tierna al completar los 3 toques
+                if (stepsDone >= 3) {
+                    const pulse = Math.sin(animTick * 2.2) * 1.4;
+                    const petalCount = 6;
+                    const petalDist = 11 + pulse * 0.4;
+                    for (let i = 0; i < petalCount; i++) {
+                        const angle = (i * Math.PI * 2) / petalCount + Math.sin(animTick * 0.8) * 0.06;
+                        const px = tipX + Math.cos(angle) * petalDist;
+                        const py = tipY + Math.sin(angle) * petalDist;
+                        ctx.beginPath();
+                        ctx.ellipse(px, py, 8.5, 5.2, angle, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(249, 168, 212, 0.92)';
+                        ctx.fill();
+                    }
+                    // Centro cálido de la flor
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, 5.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FDE047';
+                    ctx.fill();
+                } else {
+                    // Pequeño capullo verde antes de florecer del todo
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, 4.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#A7F3D0';
+                    ctx.fill();
+                }
+            }
+
+            // Canvas 11: Casita iluminada
+            if (contexts[11]) {
+                const ctx = contexts[11];
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.8)';
+                ctx.beginPath();
+                ctx.moveTo(cx - 46, 95);
+                ctx.lineTo(cx, 52);
+                ctx.lineTo(cx + 46, 95);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = 'rgba(30, 58, 138, 0.85)';
+                ctx.fillRect(cx - 36, 95, 72, 62);
+                ctx.fillStyle = canvasSteps[11] >= 1 ? '#FDE047' : '#475569';
+                ctx.fillRect(cx - 22, 110, 16, 16);
+                ctx.fillStyle = canvasSteps[11] >= 2 ? '#FDE047' : '#475569';
+                ctx.fillRect(cx + 6, 110, 16, 16);
+            }
+
+            // Canvas 13: Infinito
+            if (contexts[13]) {
+                const ctx = contexts[13];
+                ctx.clearRect(0, 0, w, h);
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let t = 0; t <= Math.PI * 2 + 0.1; t += 0.1) {
+                    const x = cx + (62 * Math.cos(t)) / (1 + Math.sin(t) * Math.sin(t));
+                    const y = cy + (62 * Math.sin(t) * Math.cos(t)) / (1 + Math.sin(t) * Math.sin(t));
+                    if (t === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                const dotT = animTick * 1.4;
+                const dx = cx + (62 * Math.cos(dotT)) / (1 + Math.sin(dotT) * Math.sin(dotT));
+                const dy = cy + (62 * Math.sin(dotT) * Math.cos(dotT)) / (1 + Math.sin(dotT) * Math.sin(dotT));
+                ctx.beginPath();
+                ctx.arc(dx, dy, 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#FDE047';
+                ctx.fill();
+            }
+
+            requestAnimationFrame(renderInteractiveCanvases);
+        }
+        renderInteractiveCanvases();
+
+        /* =====================================================================
+           6. MANTENER PRESIONADO EN EL CAPÍTULO 14
+        ===================================================================== */
+        const promiseBtn = document.getElementById('promise-btn');
+        const promiseRing = document.getElementById('promise-ring');
+        let holdTimer = null;
+        let holdProgress = 0;
+        let holdDone = false;
+        let lastPulseStep = 0;
+
+        function startHold(e) {
+            if (e) e.preventDefault();
+            if (holdDone || holdTimer) return;
+            lastPulseStep = 0;
+            playChimeSound(523.25, 1046.5, 0.6, 0.18);
+            document.getElementById('promise-status').textContent = 'Sellando nuestra promesa con amor... 🩵';
+
+            holdTimer = setInterval(() => {
+                holdProgress += 3.6;
+                const offset = 326.72 - (holdProgress / 100) * 326.72;
+                if (promiseRing) promiseRing.style.strokeDashoffset = Math.max(0, offset);
+
+                // Latido armonioso ascendente mientras mantiene presionado
+                const currentPulse = Math.floor(holdProgress / 25);
+                if (currentPulse > lastPulseStep && holdProgress < 100) {
+                    lastPulseStep = currentPulse;
+                    const pulseFreq = 523.25 + currentPulse * 65;
+                    playChimeSound(pulseFreq, pulseFreq * 2, 0.45, 0.16);
+                }
+
+                if (holdProgress >= 100) {
+                    clearInterval(holdTimer);
+                    holdTimer = null;
+                    holdDone = true;
+                    playFinalPromiseChord();
+                    spawnDrops(['🩵', '✨', '💍', '💞'], 16);
+                    document.getElementById('promise-hold-area').style.display = 'none';
+                    const letter = document.getElementById('final-promise-letter');
+                    letter.classList.remove('hidden');
+                    requestAnimationFrame(() => letter.classList.remove('opacity-0'));
+                }
+            }, 45);
+        }
+
+        function cancelHold() {
+            if (holdDone || !holdTimer) return;
+            clearInterval(holdTimer);
+            holdTimer = null;
+            holdProgress = 0;
+            lastPulseStep = 0;
+            if (promiseRing) promiseRing.style.strokeDashoffset = 326.72;
+            document.getElementById('promise-status').textContent = 'Mantenga presionado con todo mi amor...';
+        }
+
+        if (promiseBtn) {
+            promiseBtn.addEventListener('pointerdown', startHold);
+            promiseBtn.addEventListener('pointerup', cancelHold);
+            promiseBtn.addEventListener('pointerleave', cancelHold);
+            promiseBtn.addEventListener('pointercancel', cancelHold);
+            promiseBtn.addEventListener('touchstart', startHold, { passive: false });
+            promiseBtn.addEventListener('touchend', cancelHold);
+        }
+    </script>
+</body>
+</html>
